@@ -62,7 +62,10 @@ type AkeylessAuth struct {
 	// +optional
 	JWTAuth *AkeylessJWTAuth `json:"jwtAuth,omitempty"`
 
-	// ServiceAccountRef obtains a federated token from a ServiceAccount (e.g. Azure Workload Identity).
+	// ServiceAccountRef obtains a token from a ServiceAccount via the TokenRequest API instead of
+	// using the operator pod identity: a federated token for azure_ad (AKS Workload Identity), or
+	// the ServiceAccount's IAM role for aws_iam (EKS IAM Roles for Service Accounts; the
+	// ServiceAccount must carry the eks.amazonaws.com/role-arn annotation).
 	// Ignored for other access types.
 	// +optional
 	ServiceAccountRef *esmeta.ServiceAccountSelector `json:"serviceAccountRef,omitempty"`
