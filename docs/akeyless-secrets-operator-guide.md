@@ -168,6 +168,26 @@ auth:
 
 **Azure Workload Identity** — use `serviceAccountRef` on the store auth block with an Azure AD access type in the credentials Secret.
 
+**AWS IAM on EKS (IRSA)** — by default `aws_iam` authenticates as the operator pod's IAM role, so every store appears in Akeyless as the same identity. To give each store its own identity, set `accessType` to `aws_iam` in the credentials Secret and add `serviceAccountRef` on the store auth block, pointing to a ServiceAccount annotated with `eks.amazonaws.com/role-arn`:
+
+```yaml
+spec:
+  auth:
+    secretRef:
+      accessID:
+        name: akeyless-creds
+        key: accessId
+      accessType:            # value: aws_iam
+        name: akeyless-creds
+        key: accessType
+    serviceAccountRef:
+      name: akeyless-irsa-sa
+```
+
+The operator requests a token for that ServiceAccount (audience `sts.amazonaws.com`), calls `AssumeRoleWithWebIdentity` for the annotated role and signs the Akeyless `aws_iam` cloud ID with the temporary credentials. An `AkeylessSecretStore` always uses a ServiceAccount from its own namespace; a `ClusterAkeylessSecretStore` may set `serviceAccountRef.namespace`. Needs `get` on `serviceaccounts` and `create` on `serviceaccounts/token` (granted by the Helm chart by default), the role's trust policy must allow the cluster OIDC provider for `system:serviceaccount:<namespace>:<serviceaccount>`, and the Akeyless AWS IAM auth method must be bound to that role. Full details and the STS region and session-name rules are in [provider/akeyless.md](provider/akeyless.md#aws_iam-on-eks-with-iam-roles-for-service-accounts-irsa); a complete example is in [examples/akeyless-secret-store-aws-iam-irsa.yaml](examples/akeyless-secret-store-aws-iam-irsa.yaml).
+
+> **Upgrading:** previously `serviceAccountRef` was ignored for `aws_iam`. A store that already sets `serviceAccountRef` together with `accessType: aws_iam` will now authenticate as that ServiceAccount's IAM role instead of the operator's identity. Remove `serviceAccountRef` from such stores before upgrading to keep the old behavior.
+
 ### Example — SaaS store
 
 ```yaml
