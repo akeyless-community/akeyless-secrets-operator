@@ -8,7 +8,7 @@ babel==2.18.0
     # via mkdocs-material
 backrefs==7.0
     # via mkdocs-material
-certifi==2026.5.20
+certifi==2026.10.18
     # via requests
 charset-normalizer==3.4.7
     # via requests
@@ -102,7 +102,7 @@ super-collections==0.6.2
     # via mkdocs-macros-plugin
 termcolor==3.3.0
     # via mkdocs-macros-plugin
-urllib3==2.7.0
+urllib3==2.8.0
     # via requests
 verspec==0.1.0
     # via mike
