@@ -60,8 +60,11 @@ func (f *fakeInformer) HasSynced() bool {
 	return true
 }
 
-// NOTE: upstream also implements HasSyncedChecker() toolscache.DoneChecker here. That type only
-// exists in client-go >= 0.37; restore it when this module moves to k8s 0.37 / controller-runtime 0.25.
+// HasSyncedChecker satisfies controller-runtime >= 0.25's Informer interface (client-go >= 0.37).
+// fakeInformer already implements DoneChecker (Name + Done), so it returns itself.
+func (f *fakeInformer) HasSyncedChecker() toolscache.DoneChecker {
+	return f
+}
 
 func (f *fakeInformer) Name() string {
 	return "fakeInformer"
