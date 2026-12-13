@@ -112,9 +112,6 @@ spec:
           {{- if .Values.akeylessWebhook.enabled }}
           - --akeyless-webhook-addr=:{{ .Values.akeylessWebhook.port }}
           - --akeyless-webhook-path={{ .Values.akeylessWebhook.path }}
-          {{- if .Values.akeylessWebhook.token }}
-          - --akeyless-webhook-token={{ .Values.akeylessWebhook.token }}
-          {{- end }}
           {{- end }}
           {{- if not .Values.processClusterAkeylessSecretStore }}
           - --enable-cluster-akeyless-secret-store-reconciler=false
@@ -189,7 +186,7 @@ spec:
               {{- end }}
             {{- end }}
             {{- if .Values.akeylessWebhook.enabled }}
-            - name: akeyless-webhook
+            - name: akeyless-hook
               protocol: TCP
               containerPort: {{ .Values.akeylessWebhook.port }}
             {{- end }}
@@ -201,9 +198,24 @@ spec:
           readinessProbe:
           {{- toYaml .Values.readinessProbe.spec | nindent 12 }}
           {{- end }}
-          {{- with .Values.extraEnv }}
+          {{- $webhookToken := and .Values.akeylessWebhook.enabled (or .Values.akeylessWebhook.token .Values.akeylessWebhook.existingSecret.name) }}
+          {{- if or .Values.extraEnv $webhookToken }}
           env:
+            {{- if $webhookToken }}
+            - name: AKEYLESS_WEBHOOK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  {{- if .Values.akeylessWebhook.existingSecret.name }}
+                  name: {{ .Values.akeylessWebhook.existingSecret.name }}
+                  key: {{ .Values.akeylessWebhook.existingSecret.key | default "token" }}
+                  {{- else }}
+                  name: {{ include "external-secrets.fullname" . }}-akeyless-webhook
+                  key: token
+                  {{- end }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
           {{- with .Values.resources }}
           resources:
