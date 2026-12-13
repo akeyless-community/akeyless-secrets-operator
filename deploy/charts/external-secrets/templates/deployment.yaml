@@ -199,8 +199,12 @@ spec:
           {{- toYaml .Values.readinessProbe.spec | nindent 12 }}
           {{- end }}
           {{- $webhookToken := and .Values.akeylessWebhook.enabled (or .Values.akeylessWebhook.token .Values.akeylessWebhook.existingSecret.name) }}
-          {{- if or .Values.extraEnv $webhookToken }}
+          {{- if or .Values.extraEnv $webhookToken .Values.akeylessIgnoreCache }}
           env:
+            {{- if .Values.akeylessIgnoreCache }}
+            - name: AKEYLESS_IGNORE_CACHE
+              value: "true"
+            {{- end }}
             {{- if $webhookToken }}
             - name: AKEYLESS_WEBHOOK_TOKEN
               valueFrom:

@@ -163,6 +163,10 @@ processLegacyExternalSecret: false
 # -- Enable GeneratorState controller (requires generators.external-secrets.io GeneratorState CRD).
 processGeneratorState: false
 
+# -- Operator-wide default to bypass the Akeyless Gateway cache on secret reads (sets AKEYLESS_IGNORE_CACHE=true).
+# A store's explicit `spec.ignoreCache` (true or false) overrides this default. Increases load on the Gateway and Akeyless API.
+akeylessIgnoreCache: false
+
 # -- Akeyless event webhook receives change notifications and triggers immediate sync.
 akeylessWebhook:
   # -- Enable the Akeyless event webhook HTTP server on the operator pod.

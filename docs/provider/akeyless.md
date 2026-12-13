@@ -13,6 +13,8 @@ For non-global SaaS tenants, set `akeylessGWApiURL` (or the `AKEYLESS_URL` envir
 
 When using an Akeyless Gateway, you can set `ignoreCache: true` on the SecretStore to bypass the Gateway cache and fetch the latest secret value from Akeyless SaaS on every sync. This matches the `ignore_cache` option in the Akeyless Kubernetes Secrets Injector. Use this only when you need fresh values on each reconcile: it increases load on the Gateway and upstream Akeyless API compared to serving cached responses.
 
+To bypass the cache for every store at once, set the operator environment variable `AKEYLESS_IGNORE_CACHE=true` (Helm: `akeylessIgnoreCache: true`; accepted values `true`, `1`, `yes`). This is only a default: a store that sets `ignoreCache` explicitly, `true` or `false`, keeps its own value.
+
 **NOTE:** `ignoreCache` also disables ESO's in-process item-type cache (described below), so every sync looks up the item type. It does not disable token reuse. ESO still reuses the provider client between reconciles when the SecretStore spec is unchanged.
 
 ESO caches two things in memory for each provider client, which is created per SecretStore and namespace and replaced when the SecretStore spec changes:
