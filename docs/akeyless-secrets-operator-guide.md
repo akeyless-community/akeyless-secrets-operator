@@ -379,8 +379,16 @@ akeylessWebhook:
   enabled: true
   port: 8083
   path: /webhook/akeyless
-  token: "<optional-bearer-token>"
+  # Preferred: reference an existing Secret holding the bearer token.
+  existingSecret:
+    name: akeyless-webhook-token
+    key: token
+  # Or set `token: "<bearer-token>"` and the chart stores it in its own Secret.
 ```
+
+The token is injected into the operator as the `AKEYLESS_WEBHOOK_TOKEN` environment variable (it is
+never passed on the command line) and compared in constant time. Without a token the endpoint is
+unauthenticated, so keep it cluster-internal.
 
 ### Operator configuration (CLI flags)
 

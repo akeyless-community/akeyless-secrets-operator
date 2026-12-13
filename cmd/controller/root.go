@@ -303,6 +303,9 @@ var rootCmd = &cobra.Command{
 			}
 		}
 		if akeylessWebhookAddr != "" {
+			if akeylessWebhookToken == "" {
+				akeylessWebhookToken = os.Getenv("AKEYLESS_WEBHOOK_TOKEN")
+			}
 			if err = mgr.Add(&akeylesswebhook.Server{
 				Client: mgr.GetClient(),
 				Log:    ctrl.Log.WithName("akeyless-webhook"),
@@ -468,7 +471,7 @@ func init() {
 	rootCmd.Flags().BoolVar(&enableClusterAkeylessStoreReconciler, "enable-cluster-akeyless-secret-store-reconciler", true, "Enable reconciliation of secrets.akeyless.io ClusterAkeylessSecretStore resources.")
 	rootCmd.Flags().BoolVar(&enableLegacyExternalSecretReconciler, "enable-legacy-external-secrets-reconciler", false, "Enable legacy external-secrets.io ExternalSecret reconciliation.")
 	rootCmd.Flags().StringVar(&akeylessWebhookAddr, "akeyless-webhook-addr", "", "Listen address for Akeyless event webhooks (e.g. :8083). Empty disables the webhook server.")
-	rootCmd.Flags().StringVar(&akeylessWebhookToken, "akeyless-webhook-token", "", "Optional bearer token required on Akeyless event webhook requests.")
+	rootCmd.Flags().StringVar(&akeylessWebhookToken, "akeyless-webhook-token", "", "Optional bearer token required on Akeyless event webhook requests. Prefer the AKEYLESS_WEBHOOK_TOKEN env var, which keeps it out of the process args.")
 	rootCmd.Flags().StringVar(&akeylessWebhookPath, "akeyless-webhook-path", "/webhook/akeyless", "HTTP path for Akeyless event webhooks.")
 	fs := feature.Features()
 	for _, f := range fs {

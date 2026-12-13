@@ -171,8 +171,16 @@ akeylessWebhook:
   port: 8083
   # -- HTTP path for inbound Akeyless events.
   path: /webhook/akeyless
-  # -- Optional bearer token. When set, use extraEnvFrom or extraEnv to inject AKEYLESS_WEBHOOK_TOKEN.
+  # -- Optional bearer token required on inbound webhook requests. Stored in a chart-managed Secret
+  # and injected as AKEYLESS_WEBHOOK_TOKEN (never passed on the command line). Prefer existingSecret
+  # so the token is not kept in Helm values.
   token: ""
+  # Reference an existing Secret holding the bearer token instead of setting `token`.
+  existingSecret:
+    # -- Name of an existing Secret in the release namespace.
+    name: ""
+    # -- Key inside the Secret that holds the token.
+    key: token
 
 # -- Default time duration between reconciling (Cluster)SecretStores.
 storeRequeueInterval: ""

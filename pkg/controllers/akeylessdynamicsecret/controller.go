@@ -85,8 +85,8 @@ func (forceSyncChangedPredicate) Update(e event.UpdateEvent) bool {
 	return oldAnn[akeylessv1alpha1.AnnotationForceSync] != newAnn[akeylessv1alpha1.AnnotationForceSync]
 }
 
-func (forceSyncChangedPredicate) Create(_ event.CreateEvent) bool  { return true }
-func (forceSyncChangedPredicate) Delete(_ event.DeleteEvent) bool  { return true }
+func (forceSyncChangedPredicate) Create(_ event.CreateEvent) bool   { return true }
+func (forceSyncChangedPredicate) Delete(_ event.DeleteEvent) bool   { return true }
 func (forceSyncChangedPredicate) Generic(_ event.GenericEvent) bool { return true }
 
 // Reconcile fetches a dynamic or rotated credential from Akeyless.
@@ -99,10 +99,18 @@ func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 	}
 
 	if !ads.DeletionTimestamp.IsZero() {
+		// Nothing outside the cluster needs cleaning up, so no finalizer is needed. Resources
+		// created by earlier versions still carry one; release it so deletion can complete.
+		if controllerutil.RemoveFinalizer(ads, finalizer) {
+			if err := r.Update(ctx, ads); err != nil {
+				return ctrl.Result{}, client.IgnoreNotFound(err)
+			}
+		}
 		return ctrl.Result{}, nil
 	}
 
-	if controllerutil.AddFinalizer(ads, finalizer) {
+	// Also drop the legacy finalizer from live resources: it is no longer used.
+	if controllerutil.RemoveFinalizer(ads, finalizer) {
 		if err := r.Update(ctx, ads); err != nil {
 			return ctrl.Result{}, err
 		}
