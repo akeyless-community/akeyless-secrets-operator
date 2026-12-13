@@ -51,6 +51,9 @@ const (
 	// Matches the Akeyless CLI / Gateway env used to select a non-global tenant
 	// (for example https://vault.eu.akeyless.io).
 	akeylessURLEnv = "AKEYLESS_URL"
+	// akeylessIgnoreCacheEnv sets the operator-wide default for bypassing the Gateway cache
+	// (true/1/yes). A store's explicit spec.ignoreCache takes precedence.
+	akeylessIgnoreCacheEnv = "AKEYLESS_IGNORE_CACHE"
 
 	akeylessSaaSDomain    = ".akeyless.io"
 	akeylessFedRampDomain = ".secondfront.com"
@@ -75,8 +78,19 @@ func GetAKeylessProvider(store esv1.GenericStore) (*esv1.AkeylessProvider, error
 	return prov, nil
 }
 
+// ignoreCacheEnabled reports whether Gateway cache should be bypassed. The store's explicit
+// spec.ignoreCache (true or false) wins; when unset, the AKEYLESS_IGNORE_CACHE environment
+// variable provides the operator-wide default.
 func ignoreCacheEnabled(prov *esv1.AkeylessProvider) bool {
-	return prov != nil && prov.IgnoreCache != nil && *prov.IgnoreCache
+	if prov != nil && prov.IgnoreCache != nil {
+		return *prov.IgnoreCache
+	}
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(akeylessIgnoreCacheEnv))) {
+	case "true", "1", "yes":
+		return true
+	default:
+		return false
+	}
 }
 
 // resolveAkeylessAPIURL picks the API base used for Auth and every secret

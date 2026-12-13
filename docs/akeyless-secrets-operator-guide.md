@@ -117,7 +117,7 @@ Defines how the operator connects to Akeyless. Each namespace typically has one 
 |-------|----------|-------------|
 | `akeylessGWApiURL` | Yes | Akeyless endpoint. SaaS: `https://api.akeyless.io`. Gateway: `https://<gateway-host>:8080/v2` |
 | `auth` | Yes | Authentication configuration (see below) |
-| `ignoreCache` | No | When `true`, bypass Gateway cache on reads. Relevant for Gateway deployments only |
+| `ignoreCache` | No | When `true`, bypass Gateway cache on reads; an explicit `false` opts the store out of the operator-wide default (`akeylessIgnoreCache` Helm value / `AKEYLESS_IGNORE_CACHE` env). Relevant for Gateway deployments only |
 | `caBundle` | No | PEM/base64 CA bundle to validate the Gateway TLS certificate |
 | `caProvider` | No | Load CA from a `Secret` or `ConfigMap` |
 
@@ -450,6 +450,7 @@ Key values for a minimal Akeyless-only deployment:
 | `scopedRBAC` | `false` | Limit RBAC to `scopedNamespace` |
 | `scopedNamespace` | `""` | Namespace scope for operator |
 | `akeylessWebhook.enabled` | `false` | Enable event webhook server |
+| `akeylessIgnoreCache` | `false` | Operator-wide default to bypass the Gateway cache (sets `AKEYLESS_IGNORE_CACHE=true`); a store's `spec.ignoreCache` overrides it |
 | `image.repository` | *(set at install)* | Container image you built and pushed |
 | `image.tag` | *(set at install)* | Tag of your built image |
 | `installCRDs` | `true` | Install CRDs with Helm |

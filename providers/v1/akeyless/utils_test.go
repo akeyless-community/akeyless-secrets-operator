@@ -67,6 +67,34 @@ func TestIgnoreCacheEnabled(t *testing.T) {
 	}
 }
 
+// Not parallel: uses t.Setenv.
+func TestIgnoreCacheEnabledEnvDefault(t *testing.T) {
+	trueVal := true
+	falseVal := false
+
+	tests := []struct {
+		name string
+		env  string
+		prov *esv1.AkeylessProvider
+		want bool
+	}{
+		{"env true, store unset", "true", &esv1.AkeylessProvider{}, true},
+		{"env 1, nil provider", "1", nil, true},
+		{"env yes mixed case", " Yes ", &esv1.AkeylessProvider{}, true},
+		{"env false", "false", &esv1.AkeylessProvider{}, false},
+		{"env garbage", "maybe", &esv1.AkeylessProvider{}, false},
+		{"env empty", "", &esv1.AkeylessProvider{}, false},
+		{"store false overrides env true", "true", &esv1.AkeylessProvider{IgnoreCache: &falseVal}, false},
+		{"store true with env unset", "", &esv1.AkeylessProvider{IgnoreCache: &trueVal}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(akeylessIgnoreCacheEnv, tt.env)
+			require.Equal(t, tt.want, ignoreCacheEnabled(tt.prov))
+		})
+	}
+}
+
 func noProbe(string) string { return "" }
 
 func TestResolveAkeylessAPIURL(t *testing.T) {
